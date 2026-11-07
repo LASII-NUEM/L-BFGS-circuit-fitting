@@ -59,7 +59,7 @@ for model in circuits.keys():
     #run electric circuit fitting with all the screened algorithms
     fit_obj = fitting_utils.EquivalentCircuit(model, [ice_obj.z_real, ice_obj.z_imag], freqs) #equivalent circuit object
     fit_params_BFGS = fit_obj.fit_circuit(init_guess_BFGS, scaling_array_BFGS, method="BFGS", verbose=True) #L-BFGS fit
-  
+
     #local sensitivity analysis
     theta = fit_params_BFGS.opt_params
     eps = np.sqrt(np.finfo(float).eps) #machine epsilon
@@ -78,4 +78,16 @@ for model in circuits.keys():
     plt.title(f'{model}')
     plt.legend()
     plt.grid()
+    plt.show()
+
+    #cost function over the iterations
+    x_size, y_size = plt.gcf().get_size_inches()
+    size_ratio = .5
+    plt.figure(figsize=(x_size * size_ratio, y_size * size_ratio))
+    plt.semilogy(np.arange(1, len(fit_obj.costs) + 1, 1), fit_obj.costs)
+    plt.xlabel('Iteration')
+    plt.ylabel('SSE')
+    plt.title(f'{model}')
+    plt.grid()
+    plt.tight_layout()
     plt.show()

@@ -80,3 +80,15 @@ for model in circuits.keys():
     plt.legend()
     plt.grid()
     plt.show()
+
+    #cost function over the iterations
+    x_size, y_size = plt.gcf().get_size_inches()
+    size_ratio = .5
+    plt.figure(figsize=(x_size * size_ratio, y_size * size_ratio))
+    plt.semilogy(np.arange(1, len(fit_obj.costs) + 1, 1), fit_obj.costs)
+    plt.xlabel('Iteration')
+    plt.ylabel('SSE')
+    plt.title(f'{model}')
+    plt.grid()
+    plt.tight_layout()
+    plt.show()
