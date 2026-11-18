@@ -40,8 +40,8 @@ function_handlers = {
                                     "fit_params": ["R1", "R2", "Q1", "n1"]},
     "hobbes1974": {"n_params": 4, "function_ptr": equivalent_circuits.Hobbes1974, "bounds": [(0,10), (0,10), (0,10), (0,10)],
                                 "fit_params": ["R1", "R2", "C2", "C1"]},
-    "sun2022": {"n_params": 2, "function_ptr": equivalent_circuits.Sun2022, "bounds": [(0, 10), (0, 10)],
-                   "fit_params": ["R1", "C1"]},
+    "sun2022": {"n_params": 3, "function_ptr": equivalent_circuits.Sun2022,
+                "bounds": [(0, np.inf), (0, np.inf), (0, 1)], "fit_params": ["R1", "Q1", "n1"]},
     "sun2022_logcpe": {"n_params": 3, "function_ptr": equivalent_circuits.Sun2022_logCPE, "bounds": [(0, 10), (0,10), (0,1)],
                            "fit_params": ["R2","Q1", "n1"]}
 }

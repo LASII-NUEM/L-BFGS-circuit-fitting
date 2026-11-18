@@ -516,29 +516,28 @@ def Hobbes1974(theta, args):
 
     return 1/Z_parallel
 
-def Sun2022(theta, args):
-    '''
-    :param theta: list with all the candidate values
-    :param args: list with all the arguments that won't be minimized
-    :return: impedance for the equivalent R1 || C1
-    '''
 
-    #expand thetas into the components with scaling
+def Sun2022(theta, args):
+    """
+    R1 + (R2 // CPE), using tau formulation:
+    Z = R1 + R2 / (1 + (j*w*tau1)^n1)
+    """
+
     if theta.ndim >= 2:
         omega = args[0][:, np.newaxis] #rad/s
     else:
         theta = np.atleast_2d(theta)
         omega = args[0] #rad/s
 
-    theta = np.array(theta) * args[1] #scaling
-    R1 = theta[:,0]
-    C1 = theta[:,1]
+    theta = np.array(theta) * args[1]
 
-    #impedance computation
+    R1 = theta[:, 0]
+    Q1 = theta[:, 1]
+    n1 = theta[:, 2]
 
-    Z_parallel = (1/R1)+(1j*omega*C1)
+    Z_parallel = R1/(1+R1*Q1*((1j*omega)**n1))
 
-    return 1/Z_parallel
+    return Z_parallel
 
 def Sun2022_logCPE(theta, args):
     """
