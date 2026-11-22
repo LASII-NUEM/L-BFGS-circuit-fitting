@@ -33,7 +33,7 @@ l_verbose = True
 eps = np.sqrt(np.finfo(float).eps) #machine epsilon
 
 #MonteCarlo bias analysis
-n_spectra = 1e4 #number of simulations
+n_spectra = 1e1 #number of simulations
 mc_verbose = False
 mc_plot = False
 mc_parallel = True #compute the simulations in parallel
@@ -124,6 +124,20 @@ if __name__ == '__main__':
     plt.ylabel("-ℑ(Z) [Ω]")
     plt.legend(leg)
     plt.grid()
+    plt.show()
+
+    #plot the phase fit
+    fig, ax = plt.subplots()
+    leg = []
+    ax.scatter(data_medium.freqs, np.angle(fit_obj.z_meas), marker='o', color="tab:blue", s=20)
+    leg.append('measured')
+    ax.plot(data_medium.freqs, np.angle(fit_params_BFGS.opt_fit), color="tab:orange", linewidth=2.)
+    leg.append(f'L-BFGS: χ² = {fit_params_BFGS.chi_square}')
+    ax.set_xscale('log')
+    ax.set_ylabel("∠ Z [°]")
+    ax.set_xlabel("f (Hz)")
+    ax.legend(leg)
+    ax.grid(True, which="both")
     plt.show()
 
     #plot the computed local sensitivity

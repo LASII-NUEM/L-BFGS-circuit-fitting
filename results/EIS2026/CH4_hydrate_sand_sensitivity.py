@@ -21,7 +21,7 @@ circuits = {"Lu2019_2CPE": {"guess": np.array([1, 1, 0.5, 1, 1, 0.5]),
                                "scale_BFGS": np.array([1e3, -3, 1, 1e3, -5, 1])}} #dictionary with initial guess and scaling arrays
 
 #MonteCarlo bias analysis
-n_spectra = 1e1 #number of MC simulations
+n_spectra = 1e4 #number of MC simulations
 verbose = False
 proc_parallel = True #compute the simulations in parallel
 cores = -1 #number of cores (-1 utilizes all)
@@ -90,6 +90,20 @@ if __name__ == '__main__':
     plt.ylabel("-ℑ(Z) [Ω]")
     plt.legend(leg)
     plt.grid()
+    plt.show()
+
+    #plot the phase fit
+    fig, ax = plt.subplots()
+    leg = []
+    ax.scatter(ucsd_obj.freqs, np.angle(fit_obj.z_meas), marker='o', color="tab:blue", s=20)
+    leg.append('measured')
+    ax.plot(inter_freqs, np.angle(interp_BFGS), color="tab:orange", linewidth=2.)
+    leg.append(f'L-BFGS: χ² = {fit_params_BFGS.chi_square}')
+    ax.set_xscale('log')
+    ax.set_ylabel("∠ Z [°]")
+    ax.set_xlabel("f (Hz)")
+    ax.legend(leg)
+    ax.grid(True, which="both")
     plt.show()
 
     #plot the real part of the computed sensitivity

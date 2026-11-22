@@ -91,6 +91,20 @@ if __name__ == '__main__':
     plt.grid()
     plt.show()
 
+    #plot the phase fit
+    fig, ax = plt.subplots()
+    leg = []
+    ax.scatter(ucsd_obj.freqs, np.angle(fit_obj.z_meas), marker='o', color="tab:blue", s=20)
+    leg.append('measured')
+    ax.plot(inter_freqs, np.angle(interp_BFGS), color="tab:orange", linewidth=2.)
+    leg.append(f'L-BFGS: χ² = {fit_params_BFGS.chi_square}')
+    ax.set_xscale('log')
+    ax.set_ylabel("∠ Z [°]")
+    ax.set_xlabel("f (Hz)")
+    ax.legend(leg)
+    ax.grid(True, which="both")
+    plt.show()
+
     #plot the real part of the computed sensitivity
     plt.figure()
     plot_params = fitting_utils.function_handlers[model]["fit_params"]
