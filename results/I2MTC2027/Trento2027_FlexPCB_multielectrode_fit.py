@@ -38,6 +38,7 @@ init_guess_BFGS = circuits[model]["guess"]
 scaling_array_BFGS = circuits[model][f"scale_{method}"]
 fit_params= {}
 runs = []
+ecm_theta = []
 params_name = np.copy(fitting_utils.function_handlers[model.lower()]["fit_params"])
 for electrode in range(z.shape[1]):
     #validate current spectra
@@ -52,6 +53,15 @@ for electrode in range(z.shape[1]):
     fit_params_BFGS = fit_obj.fit_circuit(init_guess_BFGS, scaling_array_BFGS, method=method, verbose=True)
     runs.append(f'E-{data_medium.modes[electrode]}')
     fit_params[electrode] = fit_params_BFGS
+    ecm_theta.append(fit_params_BFGS.opt_params_scaled)
+
+#circuit parameters deviation
+ecm_theta = np.array(ecm_theta)
+theta_mean = np.mean(ecm_theta, axis=0)
+theta_std = np.std(ecm_theta, axis=0)
+print(f'[Multielectrode fit] Parameter deviations:')
+for i in range(len(params_name)):
+    print(f'{params_name[i]} = {theta_mean[i]}±{theta_std[i]}')
 
 #Nyquist plots with measured and fitted data
 colors_ = [
