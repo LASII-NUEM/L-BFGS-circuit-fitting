@@ -33,7 +33,7 @@ l_verbose = True
 eps = np.sqrt(np.finfo(float).eps) #machine epsilon
 
 #MonteCarlo bias analysis
-n_spectra = 1e1 #number of simulations
+n_spectra = 1e4 #number of simulations
 mc_verbose = False
 mc_plot = False
 mc_parallel = True #compute the simulations in parallel
@@ -73,7 +73,12 @@ if __name__ == '__main__':
 
     #local sensitivity analysis
     theta = fit_params_BFGS.opt_params
-    sigma_sqr = np.sqrt(fit_params_BFGS.opt_cost/(2*len(data_medium.freqs)-len(fit_params_BFGS.opt_params))) #estimate noise variance
+    res_real = (Z_mean.real-linKK.z_hat_real)/np.abs(Z_mean)
+    res_imag = (-Z_mean.imag-linKK.z_hat_imag)/np.abs(Z_mean)
+    p = linKK.fit_components+2
+    K = len(data_medium.freqs)
+    sigma_rel = np.sqrt((np.sum(res_real**2) + np.sum(res_imag**2))/(2*K-p))
+    sigma_sqr = sigma_rel*np.abs(Z_mean)
     l_sens_obj = sensitivity_utils.LocalIdentifiabilityAnalysis(sigma_sqr, sens_freqs, theta, model.lower(), eps=eps,
                                                                 fit_freqs=data_medium.freqs, scaling_array=scaling_array_BFGS, verbose=l_verbose)
 
@@ -89,10 +94,10 @@ if __name__ == '__main__':
 
     print(f'[IdentifiabilityAnalysis] Uncertainty:')
     print("-" * 72)
-    print(f"{'Parameter':<12} | {'Theta REAL':<15} | {'Theta mean':<15} | {'Theta std.':<15} | {'Rel. bias':<12} | {'CRLB':<12}")
+    print(f"{'Parameter':<12} | {'Theta REAL':<15} | {'Theta mean':<15} | {'Theta std.':<15} | {'Cov.':<12} | {'CRLB':<12}")
     print("-" * 72)
     for name, val_real, val_phys, err_abs, rel_bias, err_pct in zip(params, theta*scaling_array_BFGS, fit_mean,
-                                                                    fit_std, relat_bias, l_sens_obj.rel_std):
+                                                                    fit_std, l_sens_obj.covariance, l_sens_obj.rel_std):
         print(f"{name:<12} | {val_real} | {val_phys} | ± {err_abs} | ± {rel_bias} | {err_pct}")
     print("-" * 72)
 
@@ -144,7 +149,7 @@ if __name__ == '__main__':
     plt.figure()
     plot_params = fitting_utils.function_handlers[model.lower()]["fit_params"]
     for i in range(len(plot_params)):
-        plt.semilogx(sens_freqs, np.abs(l_sens_obj.S_theta[:, i]), label=plot_params[i])
+        plt.loglog(sens_freqs, np.abs(l_sens_obj.S_theta[:, i]), label=plot_params[i])
     plt.axvline(x=data_medium.freqs[0], color='black')
     plt.axvline(x=data_medium.freqs[-1], color='black', label='measured interval')
     plt.xlabel('Frequency [Hz]')

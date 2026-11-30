@@ -47,21 +47,15 @@ class LocalIdentifiabilityAnalysis:
         #computations
         omegas = 2*np.pi*self.freqs #angular frequency (rad/s)
         self.S_theta = self.compute_local_sensitivity(omegas, self.params, self.topology, self.scaling_array, eps=eps) #compute the local sensivity for each parameter
-        self.FIM = self.compute_FisherIM(self.sigma_sqr, omegas, self.params, self.topology, self.scaling_array, eps=eps, stack=stack) #compute the Fisher Information Matrix
-        self.covariance = np.linalg.inv(self.FIM) #compute the covariance matrix
-        self.rel_std = np.sqrt(np.diag(self.covariance)) #relative uncertainty on the estimated parameters
-        self.correlation = self.covariance/np.outer(self.rel_std, self.rel_std) #compute the correlation matrix
-        self.rel_std *= scaling_array
+        self.FIM = self.compute_FisherIM(self.sigma_sqr, 2 * np.pi * self.fit_freqs, self.params, self.topology, self.scaling_array, eps=eps, stack=stack)  # compute the Fisher Information Matrix
+        self.COV = self.compute_COV(self.sigma_sqr, 2*np.pi*self.fit_freqs, self.params, self.topology, self.scaling_array, eps=eps, stack=stack) #compute the Fisher Information Matrix
+        self.rel_std = np.sqrt(np.diag(np.linalg.inv(self.FIM)))*scaling_array #relative uncertainty on the estimated parameters
+        self.covariance = np.sqrt(np.diag(self.COV))*scaling_array #relative uncertainty on the estimated parameters
 
         if verbose:
             param_names = fitting_utils.function_handlers[self.topology]["fit_params"]
             print(f'[IdentifiabilityAnalysis] Computing sensitivity with θ = {self.params}')
             print(f'[IdentifiabilityAnalysis] Condition number = {np.linalg.cond(self.FIM)}')
-            print(f'[IdentifiabilityAnalysis] Parameter correlation:')
-            for i in range(len(params)):
-                for j in range(i + 1, len(params)):
-                    if abs(self.correlation[i,j])>0.95:
-                        print(f"High correlation between {param_names[i]} and {param_names[j]}: {self.correlation[i,j]}")
 
     def compute_local_sensitivity(self, omegas:np.ndarray, params:np.ndarray, topology:str, scaling_array:np.ndarray, eps=np.sqrt(np.finfo(float).eps)):
         '''
@@ -107,7 +101,34 @@ class LocalIdentifiabilityAnalysis:
         else:
             J = J.real #compute only with real part
 
-        return (1/sigma_sqr)*(J.T@J) #Fisher Information Matrix
+        sig_concat = np.tile(sigma_sqr, 2) #concatenated noise variance
+
+        return J.T@(J/(sig_concat**2)[:, None])  #Fisher Information Matrix
+
+    def compute_COV(self, sigma_sqr:float, omegas:np.ndarray, params:np.ndarray, topology:str, scaling_array:np.ndarray, eps=np.sqrt(np.finfo(float).eps), stack=True):
+        '''
+        :param sigma_sqr: estimated noise variance
+        :param omegas: angular frequencies to analyze the sensitivity over
+        :param params: parameters to compute the impedance
+        :param topology: which model will be used to analyze it sensitivity
+        :param scaling_array: scaling array for the parameters
+        :param stack: flag to stack the real and imaginary parts (or just compute with the real part)
+        :return: the Fisher Information Matrix
+        '''
+
+        circuit_impedance = fitting_utils.function_handlers[topology]["function_ptr"] #pointer to the impedance function
+        J = Jacobian_impedance(circuit_impedance, omegas, params, scaling_array, eps=eps) #compute the numerical Jacobian
+
+        #handle domain stacking
+        if stack:
+            J = np.vstack((J.real, J.imag)) #stack both real and imaginary parts
+        else:
+            J = J.real #compute only with real part
+
+        sig_concat = np.tile(sigma_sqr, 2) #concatenated noise variance
+        w = np.ones_like(sig_concat)
+        A = np.linalg.inv(J.T @ (w[:, None] * J))
+        return A @ J.T @ ((w ** 2 * sig_concat ** 2)[:, None] * J) @ A
 
 class GlobalIdentifiabilityAnalysis:
     def __init__(self, freqs: np.ndarray, param_range: np.ndarray, n_samples:int, topology: str, scaling_array=None, parallel=False, n_cores=-1, skip_first=1):
@@ -270,10 +291,11 @@ class MonteCarloFit:
         # Journal of Energy Storage. 2024; 82:110389. https://doi.org/10.1016/j.est.2023.110389
 
         #zero-mean uncorrelated circularly-symmetric Gaussian noise
-        noise_real_part = np.random.normal(0, self.noise_var / np.sqrt(2), size=(self.n_spectra, len(self.Z_simu)))
-        noise_imag_part = np.random.normal(0, self.noise_var / np.sqrt(2), size=(self.n_spectra, len(self.Z_simu)))
-        self.Z_noise = (self.Z_simu.real + noise_real_part) - 1j * (
-                    self.Z_simu.imag + noise_imag_part)  # Gaussian-noise-corrupted samples
+        # noise_real_part = np.random.normal(0, self.noise_var, size=(self.n_spectra, len(self.Z_simu)))
+        # noise_imag_part = np.random.normal(0, self.noise_var, size=(self.n_spectra, len(self.Z_simu)))
+        noise_real_part = np.random.normal(size=(self.n_spectra, len(self.Z_simu)))*self.noise_var
+        noise_imag_part = np.random.normal(size=(self.n_spectra, len(self.Z_simu)))*self.noise_var
+        self.Z_noise = (self.Z_simu.real+noise_real_part) - 1j*(self.Z_simu.imag+noise_imag_part) #Gaussian-noise-corrupted samples
         self.Z_noise = self.Z_noise.astype("complex")
 
     def fit_spectrum(self, topology:str, Z:list, freqs:np.ndarray, initial_guess:np.ndarray, scaling_array:np.ndarray, method='BFGS', verbose=False):
@@ -291,7 +313,7 @@ class MonteCarloFit:
         curr_obj = fitting_utils.EquivalentCircuit(topology, Z, freqs) #equivalent circuit object
         fit_params = curr_obj.fit_circuit(initial_guess, scaling_array, method=method, verbose=verbose) #optimal parameter search
 
-        return fit_params.opt_fit.astype("complex"), fit_params.opt_params_scaled
+        return fit_params.opt_fit.astype("complex")/np.abs(fit_params.opt_fit.astype("complex")), fit_params.opt_params_scaled
 
     def fit_simulations(self, initial_guess: np.ndarray, scaling_array: np.ndarray, method: str, verbose=False, parallel=False, n_cores=-1, plot=False):
         '''
