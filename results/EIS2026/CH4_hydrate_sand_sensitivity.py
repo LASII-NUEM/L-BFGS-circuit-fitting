@@ -59,7 +59,13 @@ if __name__ == '__main__':
     #local sensitivity analysis
     theta = fit_params_BFGS.opt_params
     eps = np.sqrt(np.finfo(float).eps) #machine epsilon
-    sigma_sqr = np.sqrt(fit_params_BFGS.opt_cost/(2*len(ucsd_obj.freqs)-len(fit_params_BFGS.opt_params)))
+    theta = fit_params_BFGS.opt_params
+    res_real = (ucsd_obj.z_meas_real-linKK.z_hat_real)/np.abs(ucsd_z_meas) #estimate the residuals of the real part with the K-K fit
+    res_imag = (-ucsd_obj.z_meas_imag-linKK.z_hat_imag)/np.abs(ucsd_z_meas) #estimate the residuals of the imag part with the K-K fit
+    p = linKK.fit_components+2 #number of K-K parameters (plus the series R and C)
+    K = len(ucsd_obj.freqs) #number of samples
+    sigma_rel = np.sqrt((np.sum(res_real**2) + np.sum(res_imag**2))/(2*K-p)) #relative deviation
+    sigma_sqr = sigma_rel*np.abs(ucsd_z_meas) #deviation proportional to the measurements
     sens_obj = sensitivity_utils.LocalIdentifiabilityAnalysis(sigma_sqr, ucsd_obj.freqs, theta, model, eps=eps,
                                                  fit_freqs=ucsd_obj.freqs, scaling_array=scaling_array_BFGS, verbose=True)
     S_theta = sens_obj.S_theta
@@ -75,9 +81,13 @@ if __name__ == '__main__':
     params = fitting_utils.function_handlers[model.lower()]["fit_params"]
 
     print(f'[IdentifiabilityAnalysis] Uncertainty:')
-    for name, val_real, val_phys, err_abs, rel_bias, err_pct in zip(params, theta*scaling_array_BFGS,
-                                                fit_mean, fit_std, relat_bias, sens_obj.rel_std):
-        print(f"{name:<12} | {val_real} | {val_phys} ± {err_abs} | ± {rel_bias} | {err_pct}")
+    print("-" * 72)
+    print(f"{'Parameter':<12} | {'Theta REAL':<15} | {'Theta mean':<15} | {'Theta std.':<15} | {'Cov.':<12} | {'CRLB':<12}")
+    print("-" * 72)
+    for name, val_real, val_phys, err_abs, rel_bias, err_pct in zip(params, theta * scaling_array_BFGS, fit_mean,
+                                                                    fit_std, sens_obj.covariance, sens_obj.rel_std):
+        print(f"{name:<12} | {val_real} | {val_phys} | ± {err_abs} | ± {rel_bias} | {err_pct}")
+    print("-" * 72)
 
     #Nyquist plots with measured and fitted data
     fig, ax = plt.subplots()
