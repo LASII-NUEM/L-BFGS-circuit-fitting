@@ -16,16 +16,13 @@ method = "BFGS" #which algorithm to solve the fitting task
 
 #fitting configuration
 fit_verbose = True
-circuits = {"Sun2022_logCPE": {"guess": np.array([1, 1, 0.5]),
-                       "scale_BFGS": np.array([1e6, -12, 1])},
-            "Sun2022": {"guess": np.array([1, 1, 0.5]),
+circuits = {"Sun2022": {"guess": np.array([1, 1, 0.5]),
                         "scale_BFGS": np.array([1e6, 1e-12, 1])}}
 
 #global sensitivity class arguments
 gsa_parallel = False
 N = 2**11 #number of quasi-Monte-Carlo samples to generate
 bounds = np.array([[0,20], [0,20], [0,1]])
-#bounds = np.array([[0,1], [0,1], [0,1]])
 sens_freqs = np.logspace(0, 7, 100) #log-spaced frequencies
 
 #local sensitivity class arguments
@@ -73,12 +70,12 @@ if __name__ == '__main__':
 
     #local sensitivity analysis
     theta = fit_params_BFGS.opt_params
-    res_real = (Z_mean.real-linKK.z_hat_real)/np.abs(Z_mean)
-    res_imag = (-Z_mean.imag-linKK.z_hat_imag)/np.abs(Z_mean)
-    p = linKK.fit_components+2
-    K = len(data_medium.freqs)
-    sigma_rel = np.sqrt((np.sum(res_real**2) + np.sum(res_imag**2))/(2*K-p))
-    sigma_sqr = sigma_rel*np.abs(Z_mean)
+    res_real = (Z_mean.real-linKK.z_hat_real)/np.abs(Z_mean) #estimate the residuals of the real part with the K-K fit
+    res_imag = (-Z_mean.imag-linKK.z_hat_imag)/np.abs(Z_mean) #estimate the residuals of the imag part with the K-K fit
+    p = linKK.fit_components+2 #number of K-K parameters (plus the series R and C)
+    K = len(data_medium.freqs) #number of samples
+    sigma_rel = np.sqrt((np.sum(res_real**2) + np.sum(res_imag**2))/(2*K-p)) #relative deviation
+    sigma_sqr = sigma_rel * np.abs(Z_mean) #deviation proportional to the measurements
     l_sens_obj = sensitivity_utils.LocalIdentifiabilityAnalysis(sigma_sqr, sens_freqs, theta, model.lower(), eps=eps,
                                                                 fit_freqs=data_medium.freqs, scaling_array=scaling_array_BFGS, verbose=l_verbose)
 

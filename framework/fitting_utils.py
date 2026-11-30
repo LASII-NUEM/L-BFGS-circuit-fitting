@@ -523,18 +523,18 @@ class LinearKramersKronig:
             self.tau[-1] = tau_max
 
             #build the A matrix (Ax=b) based on the existing components
-            #by default: Ẑ = R_{ohm} + R_k + L + C
-            #if add_capacitor=False -> Ẑ = R_{ohm} + R_k + L
+            #by default: Ẑ = R_{ohm} + R_k + C
+            #if add_capacitor=False -> Ẑ = R_{ohm} + R_k
             if add_capacitor:
-                A_re = np.zeros(shape=(len(omega), M+3))
-                A_imag = np.zeros(shape=(len(omega), M+3))
-            else:
                 A_re = np.zeros(shape=(len(omega), M+2))
                 A_imag = np.zeros(shape=(len(omega), M+2))
+            else:
+                A_re = np.zeros(shape=(len(omega), M+1))
+                A_imag = np.zeros(shape=(len(omega), M+1))
 
             #add the components normalized by the absolute value
             A_re[:,0] = 1/np.abs(z_meas) #R_ohm
-            A_imag[:,-2] = -1/(omega*np.abs(z_meas)) #inductance
+            #A_imag[:,-2] = -1/(omega*np.abs(z_meas)) #inductance
             A_imag[:,-1] = omega/np.abs(z_meas) #capacitance
 
             #fill the contribution from each Rk component

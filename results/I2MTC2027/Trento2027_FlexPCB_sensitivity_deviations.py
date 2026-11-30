@@ -61,12 +61,12 @@ for i in range(z.shape[1]):
 
     #local sensitivity analysis
     theta = fit_params_BFGS.opt_params
-    res_real = (Z_curr.real - linKK.z_hat_real) / np.abs(Z_curr)
-    res_imag = (-Z_curr.imag - linKK.z_hat_imag) / np.abs(Z_curr)
-    p = linKK.fit_components + 2
-    K = len(data_medium.freqs)
-    sigma_rel = np.sqrt((np.sum(res_real ** 2) + np.sum(res_imag ** 2)) / (2 * K - p))
-    sigma_sqr = sigma_rel * np.abs(Z_curr)
+    res_real = (Z_curr.real-linKK.z_hat_real)/np.abs(Z_curr) #estimate the residuals of the real part with the K-K fit
+    res_imag = (-Z_curr.imag - linKK.z_hat_imag)/np.abs(Z_curr) #estimate the residuals of the imag part with the K-K fit
+    p = linKK.fit_components+2 #number of K-K parameters (plus the series R and C)
+    K = len(data_medium.freqs) #number of samples
+    sigma_rel = np.sqrt((np.sum(res_real**2) + np.sum(res_imag**2))/(2*K-p)) #relative deviation
+    sigma_sqr = sigma_rel*np.abs(Z_curr) #deviation proportional to the measurements
     l_sens_obj = sensitivity_utils.LocalIdentifiabilityAnalysis(sigma_sqr, sens_freqs, theta, model.lower(), eps=eps,
                                                                 fit_freqs=data_medium.freqs, scaling_array=scaling_array_BFGS, verbose=l_verbose)
     lsa_results.append(l_sens_obj.S_theta)
@@ -87,14 +87,14 @@ plt.figure()
 plot_params = fitting_utils.function_handlers[model.lower()]["fit_params"]
 for i in range(len(plot_params)):
     line, = plt.loglog(sens_freqs, np.abs(lsa_mean[:,i]), label=plot_params[i])
-    # plt.fill_between(sens_freqs,
-    #                  np.abs(lsa_mean[:,i])-lsa_std[:,i],
-    #                  np.abs(lsa_mean[:, i])+lsa_std[:,i],
-    #                  color=line.get_color(), alpha=0.3)
+    plt.fill_between(sens_freqs,
+                     np.abs(lsa_mean[:,i])-lsa_std[:,i],
+                     np.abs(lsa_mean[:, i])+lsa_std[:,i],
+                     color=line.get_color(), alpha=0.3)
 plt.axvline(x=data_medium.freqs[0], color='black')
 plt.axvline(x=data_medium.freqs[-1], color='black', label='measured interval')
 plt.xlabel('Frequency [Hz]')
 plt.ylabel('Local Sensitivity')
-plt.legend(loc="upper left")
+plt.legend(loc="upper center", bbox_to_anchor=(0.5, 1.12), ncol=4)
 plt.grid()
 plt.show()

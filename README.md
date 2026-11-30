@@ -65,8 +65,12 @@ fit_params_BFGS = fit_obj.fit_circuit(<initial_guess>, <scaling_array>, method="
 The `fit_circuit` method returns an object of the [OptimizerResults](https://github.com/LASII-NUEM/L-BFGS-circuit-fitting/blob/main/framework/optimization_utils.py) class containing fit statistics, such as optimal parameters, cost function values, error metrics, and computation time.
 
 # 5. Related works 
-- **M. Y. Müller, E. Trento Jr., J. P. N. Longo, I. C. Santos, M. Marcelino Neto, R. E. M. Morales, T. A. R. Passarin and E. N. Santos**, ''A quasi-Newton approach to gas-hydrate-oriented circuit fitting problems''. 19th International Workshop on Impedance Spectroscopy, 2026 - submitted
-- **E. Trento Jr., M. Y. Müller, J. P. N. Longo, M. Marcelino Neto, R. Morales and E. N. Santos**. "Development of a multi-electrode sensor for hydrate characterization: An ice formation case study". 25th IEEE Conference on Sensors, 2026 - submitted
+- **M. Y. Müller, E. Trento Jr., J. P. N. Longo, I. C. Santos, M. Marcelino Neto, R. E. M. Morales, T. A. R. Passarin and E. N. Santos**, ''A Quasi-Newton Approach to Gas-Hydrate-Oriented Circuit Fitting Problems''. 19th International Workshop on Impedance Spectroscopy, 2026 - submitted
+- **M. Y. Müller, E. T. Junior, I. C. dos Santos, J. P. N. Longo, M. M. Neto, R. E. M. Morales and E. N. dos Santos**, ''Gradient-based impedance fitting for ice modelling''. 21st Brazilian Congress of Thermal Sciences and Engineering (ENCIT), 2026 - doi: [10.26678/ABCM.ENCIT2026.CIT26-0517](doi://10.26678/ABCM.ENCIT2026.CIT26-0517)
+- **M. Y. Müller, E. T. Junior, I. C. dos Santos, J. P. N. Longo, M. M. Neto, R. E. M. Morales and E. N. dos Santos**, ''On the Limited Memory BFGS Algorithm for Gas Hydrate Impedance Spectra Fitting''. 13th Symposium on Electrochemical Impedance Spectroscopy (EIS), 2026 - poster presentation (Best Poster Award 🏆)
+- **L. A. Matei, E. T. Junior, M. Y. Müller, R. R. Campos,  S. L. M. Junqueira, R. M. Faria, P. C. Rodrigues**, ''Polyaniline/Lignin Sensors for Metal Ion Detection: An Electrochemical Impedance Spectroscopy Study''. 13th Symposium on Electrochemical Impedance Spectroscopy (EIS), 2026 - poster presentation
+- **E. Trento Jr., E. N. dos Santos and D. R. Pipa**, ''A Methodology to access electrical impedance data in the ice formation process''. 13th Symposium on Electrochemical Impedance Spectroscopy (EIS), 2026 - oral presentation
+- **E. Trento Jr., M. Y. Müller, J. P. N. Longo, M. Marcelino Neto, R. Morales and E. N. Santos**, "Development of a multi-electrode sensor for hydrate characterization: An ice formation case study". International Instrumentation and Measurement Technology Conference (I2MTC), 2027 - submitted
 
 # 6. Repository collaborators 
 - [Mateus Yamada Müller](http://lattes.cnpq.br/9256538421307823)
